@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -14,54 +14,49 @@ if (typeof window !== "undefined") {
 const steps = [
   {
     num: "01",
-    heading: "Investigator submits evidence",
-    body: "An investigator uploads files (JPEG, PNG, PDF, MP4, .log, .pcap — up to 50 MB) or captures directly from the mobile PWA with GPS tagging. The server computes the SHA-256 hash and uploads the file to IPFS, returning a content-addressed CID.",
+    heading: "Submit & Seal Evidence",
+    body: "Upload files (JPEG, PNG, PDF, MP4, .log, .pcap up to 50 MB) or capture via mobile PWA with GPS coordinates. The server computes the SHA-256 digest and pins the file to IPFS.",
     detail: "Status → pending_ai_review",
     icon: FileUp,
     color: "#3b82f6",
     colorDim: "rgba(59,130,246,0.10)",
-    colorGlow: "rgba(59,130,246,0.08)",
   },
   {
     num: "02",
-    heading: "AI pipeline analyses the file",
-    body: "ExifTool extracts metadata: GPS, creation timestamp, device, and software. If the software field contains Photoshop, GIMP, or Snapseed — flagged. The file is sent to Gemini Vision API for manipulation scoring. A tamper score 0–100 is computed and stored.",
-    detail: "Completes within 30 seconds",
+    heading: "Automated AI Inspection",
+    body: "ExifTool extracts device, timestamp, and software headers—flagging editors like Photoshop or GIMP. Gemini Vision evaluates visual artifacts to produce a 0–100 tamper score.",
+    detail: "Completes in < 30s",
     icon: BrainCircuit,
     color: "#8b5cf6",
     colorDim: "rgba(139,92,246,0.10)",
-    colorGlow: "rgba(139,92,246,0.08)",
   },
   {
     num: "03",
-    heading: "Hash anchored on blockchain",
-    body: "The SHA-256 hash, IPFS CID, and Unix timestamp are written to the EvidenceRegistry smart contract on Polygon Amoy testnet within 60 seconds. This on-chain record is immutable — no admin, analyst, or investigator can alter it.",
+    heading: "Anchor to Polygon",
+    body: "The SHA-256 hash, IPFS CID, and Unix timestamp are committed to the EvidenceRegistry contract on Polygon Amoy. Once written, the record cannot be altered by any role.",
     detail: "Polygon Amoy · ~2s finality",
     icon: Network,
     color: "#d97706",
     colorDim: "rgba(217,119,6,0.10)",
-    colorGlow: "rgba(217,119,6,0.08)",
   },
   {
     num: "04",
-    heading: "Analyst reviews and issues verdict",
-    body: "An analyst sees the AI report and EXIF findings. They re-verify the on-chain hash in-app, then issue a signed verdict (Verified or Rejected) with reasoning. The verdict hash is anchored on-chain. Anyone can verify the full record at /verify/[caseId].",
+    heading: "Review & Signed Verdict",
+    body: "An analyst inspects the AI report, verifies the on-chain hash in-app, and signs a Verified or Rejected verdict with written reasoning—exposed publicly at /verify/[caseId].",
     detail: "Verdict → immutable on-chain",
     icon: ClipboardCheck,
     color: "#10b981",
     colorDim: "rgba(16,185,129,0.10)",
-    colorGlow: "rgba(16,185,129,0.08)",
   },
 ];
 
 // ── Vertical mobile card variant ──
 const cardVariant = {
-  hidden: { opacity: 0, y: 32, filter: "blur(8px)" },
+  hidden: { opacity: 0, y: 12 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 0.8, delay: i * 0.12, ease: [0.16, 1, 0.3, 1] as const },
+    transition: { duration: 0.35, delay: Math.min(i * 0.05, 0.15), ease: [0.16, 1, 0.3, 1] as const },
   }),
 };
 
@@ -149,17 +144,17 @@ export default function HowItWorks() {
 
           {/* Header */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={mobileInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            style={{ marginBottom: 48, position: "relative", zIndex: 1 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            style={{ marginBottom: 40, position: "relative", zIndex: 1 }}
           >
-            <p className="lp-section-label" style={{ marginBottom: 12 }}>Workflow</p>
+            <p className="lp-section-label" style={{ marginBottom: 10 }}>Workflow</p>
             <h2
               className="font-heading font-bold"
-              style={{ fontSize: "clamp(1.8rem, 7vw, 2.8rem)", color: "#ffffff", lineHeight: 1.1 }}
+              style={{ fontSize: "clamp(1.8rem, 7vw, 2.6rem)", color: "#ffffff", lineHeight: 1.1 }}
             >
-              The Journey of Truth
+              How Evidence Moves
             </h2>
           </motion.div>
 
@@ -215,26 +210,12 @@ export default function HowItWorks() {
                   style={{
                     flex: 1,
                     background: "rgba(14, 22, 38, 0.92)",
-                    backdropFilter: "blur(16px)",
                     border: "1px solid rgba(255, 255, 255, 0.08)",
-                    borderRadius: 20,
-                    padding: "20px 20px 18px",
-                    boxShadow: "0 4px 32px rgba(0, 0, 0, 0.28)",
+                    borderRadius: 16,
+                    padding: "18px 18px 16px",
                     position: "relative",
-                    overflow: "hidden",
                   }}
                 >
-                  {/* Top accent */}
-                  <div
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      left: "12%",
-                      right: "12%",
-                      height: 1.5,
-                      background: `linear-gradient(90deg, transparent, ${step.color}60, transparent)`,
-                    }}
-                  />
 
                   {/* Step num label */}
                   <div
@@ -325,7 +306,7 @@ export default function HowItWorks() {
             <div>
               <p className="lp-section-label mb-2">Workflow</p>
               <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold" style={{ color: "#ffffff", lineHeight: 1.15 }}>
-                The Journey of Truth
+                How Evidence Moves
               </h2>
               {/* Scroll hint */}
               <p
@@ -398,80 +379,28 @@ export default function HowItWorks() {
                   key={step.num}
                   className="step-panel w-[85vw] md:w-[60vw] lg:w-[45vw] xl:w-[40vw] flex-shrink-0 pr-8 md:pr-12"
                 >
-                  <motion.div
-                    className="group backdrop-blur-xl rounded-[32px] p-6 md:p-10 relative overflow-hidden flex flex-col justify-between feature-card-border-animated"
+                  <div
+                    className="rounded-2xl p-7 md:p-9 relative overflow-hidden flex flex-col justify-between transition-colors duration-200"
                     style={{
                       height: "calc(100vh - 340px)",
-                      minHeight: "380px",
-                      maxHeight: "480px",
-                      background: `linear-gradient(135deg, rgba(14, 22, 38, 0.92) 0%, ${step.color}02 60%, ${step.color}08 100%)`,
-                      border: "1px solid rgba(255, 255, 255, 0.08)",
-                      boxShadow: "0 4px 32px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06)",
-                      "--card-accent-grad": `linear-gradient(135deg, ${step.color}00 0%, ${step.color}35 50%, ${step.color}00 100%)`
-                    } as React.CSSProperties}
-                    whileHover="hover"
-                    animate="rest"
-                    variants={{
-                      hover: {
-                        y: -6,
-                        borderColor: `${step.color}30`,
-                        background: `linear-gradient(135deg, rgba(20, 30, 52, 0.94) 0%, ${step.color}04 60%, ${step.color}0d 100%)`,
-                        boxShadow: `0 16px 48px rgba(0,0,0,0.35), 0 0 0 1px ${step.color}18, inset 0 1px 0 rgba(255,255,255,0.1)`,
-                        transition: { duration: 0.4 }
-                      },
-                      rest: {
-                        y: 0,
-                        borderColor: "rgba(255, 255, 255, 0.08)",
-                        background: `linear-gradient(135deg, rgba(14, 22, 38, 0.92) 0%, ${step.color}02 60%, ${step.color}08 100%)`,
-                        boxShadow: "0 4px 32px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.06)",
-                        transition: { duration: 0.4 }
-                      }
+                      minHeight: "360px",
+                      maxHeight: "440px",
+                      background: "rgba(15, 23, 42, 0.85)",
+                      border: "1px solid rgba(255, 255, 255, 0.09)",
+                      boxShadow: "0 8px 32px rgba(0, 0, 0, 0.24)",
                     }}
                   >
-                    {/* Glow layer behind card content */}
-                    <div
-                      style={{
-                        position: "absolute",
-                        bottom: -40,
-                        right: -40,
-                        width: 200,
-                        height: 200,
-                        borderRadius: "50%",
-                        background: `radial-gradient(circle, ${step.color}12 0%, transparent 70%)`,
-                        filter: "blur(24px)",
-                        pointerEvents: "none",
-                        zIndex: 0,
-                      }}
-                    />
-
-                    {/* Top accent line */}
-                    <div
-                      style={{
-                        position: "absolute", top: 0, left: "12%", right: "12%", height: 1.5,
-                        background: `linear-gradient(90deg, transparent, ${step.color}60, transparent)`,
-                        borderRadius: "0 0 3px 3px",
-                      }}
-                    />
-
-                    {/* Hover glow sweep */}
-                    <div
-                      className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-                      style={{
-                        background: `radial-gradient(ellipse at 30% 0%, ${step.color}06 0%, transparent 55%)`,
-                      }}
-                    />
-
-                    <div className="relative z-10 flex flex-col gap-6 h-full">
+                    <div className="relative z-10 flex flex-col gap-5 h-full">
                       {/* Step number + Icon row */}
-                      <div style={{ display: "flex", alignItems: "center", justifyItems: "center", justifyContent: "space-between" }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                         <span
                           style={{
                             fontSize: 10,
                             fontWeight: 700,
-                            color: `${step.color}`,
+                            color: step.color,
                             fontFamily: "var(--font-geist-mono, monospace)",
                             textTransform: "uppercase",
-                            letterSpacing: "0.2em",
+                            letterSpacing: "0.18em",
                             background: step.colorDim,
                             border: `1px solid ${step.color}25`,
                             padding: "4px 10px",
@@ -480,39 +409,34 @@ export default function HowItWorks() {
                         >
                           Step {step.num}
                         </span>
-                        <motion.div
-                          className="w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center"
+                        <div
+                          className="w-12 h-12 rounded-xl flex items-center justify-center"
                           style={{
                             border: `1px solid ${step.color}30`,
-                            background: `${step.colorDim}`,
-                            boxShadow: `0 0 24px ${step.color}15`,
-                          }}
-                          variants={{
-                            hover: { scale: 1.1, rotate: 6, transition: { duration: 0.3 } },
-                            rest: { scale: 1, rotate: 0, transition: { duration: 0.3 } }
+                            background: step.colorDim,
                           }}
                         >
-                          <step.icon size={28} style={{ color: step.color }} />
-                        </motion.div>
+                          <step.icon size={22} style={{ color: step.color }} />
+                        </div>
                       </div>
 
                       {/* Content */}
                       <div className="flex flex-col flex-grow justify-center">
                         <h3
-                          className="text-xl md:text-2xl lg:text-3xl font-heading font-bold mb-3 transition-colors duration-300"
+                          className="text-xl md:text-2xl font-heading font-bold mb-3"
                           style={{ color: "#ffffff" }}
                         >
                           {step.heading}
                         </h3>
-                        <p className="font-sans text-sm md:text-base leading-relaxed mb-6" style={{ color: "rgba(255, 255, 255, 0.70)" }}>
+                        <p className="font-sans text-sm md:text-base leading-relaxed mb-5" style={{ color: "rgba(255, 255, 255, 0.72)" }}>
                           {step.body}
                         </p>
                         <div className="mt-auto">
                           <span
-                            className="inline-block font-mono text-[10px] md:text-xs uppercase tracking-widest py-2 px-4 rounded-xl border"
+                            className="inline-block font-mono text-[10px] md:text-xs uppercase tracking-widest py-1.5 px-3.5 rounded-lg border"
                             style={{
                               color: step.color,
-                              background: `${step.colorDim}`,
+                              background: step.colorDim,
                               borderColor: `${step.color}28`,
                               fontWeight: 600,
                             }}
@@ -522,7 +446,7 @@ export default function HowItWorks() {
                         </div>
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 </div>
               ))}
             </div>

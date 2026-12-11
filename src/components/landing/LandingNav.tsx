@@ -17,7 +17,7 @@ export default function LandingNav() {
   const [scrolled,      setScrolled]      = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
   const [hoveredIndex,  setHoveredIndex]  = useState<number | null>(null);
-  const { user, isLoading } = useAuth();
+  const { user } = useAuth();
 
   // Scroll progress
   const { scrollYProgress } = useScroll();
@@ -62,9 +62,9 @@ export default function LandingNav() {
 
   return (
     <motion.header
-      initial={{ opacity: 0, y: -20, x: "-50%" }}
+      initial={{ opacity: 0, y: -12, x: "-50%" }}
       animate={{ opacity: 1, y: 0, x: "-50%" }}
-      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
       className={`lp-nav ${scrolled ? "scrolled" : ""}`}
     >
       {/* ── Scroll progress bar — clean emerald, no neon glow ── */}

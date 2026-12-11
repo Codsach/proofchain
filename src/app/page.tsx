@@ -9,6 +9,7 @@ import HowItWorks      from "@/components/landing/HowItWorks";
 import RolesSection    from "@/components/landing/RolesSection";
 import CTASection      from "@/components/landing/CTASection";
 import LandingFooter   from "@/components/landing/LandingFooter";
+import LandingMotionConfig from "@/components/landing/LandingMotionConfig";
 
 export const metadata: Metadata = {
   title: "ProofChain — Tamper-Proof Digital Forensic Evidence Platform",
@@ -34,19 +35,20 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   return (
-    <div className="lp-root" style={{ minHeight: "100dvh", position: "relative" }}>
-      <div className="lp-grain" />
-      <LandingNav />
-      <main style={{ position: "relative" }}>
-        <HeroSection />
-        {/* Premium metrics section — directly below hero */}
-        <TrustSection />
-        <FeaturesSection />
-        <HowItWorks />
-        <RolesSection />
-        <CTASection />
-      </main>
-      <LandingFooter />
-    </div>
+    <LandingMotionConfig>
+      <div className="lp-root" style={{ minHeight: "100dvh", position: "relative" }}>
+        <div className="lp-grain" />
+        <LandingNav />
+        <main style={{ position: "relative" }}>
+          <HeroSection />
+          <TrustSection />
+          <FeaturesSection />
+          <HowItWorks />
+          <RolesSection />
+          <CTASection />
+        </main>
+        <LandingFooter />
+      </div>
+    </LandingMotionConfig>
   );
 }

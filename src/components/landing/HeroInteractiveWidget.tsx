@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ShieldCheck, Cpu, FileText, Fingerprint,
@@ -86,68 +86,105 @@ const phaseConfig: Record<Phase, {
   },
 };
 
-export default function HeroInteractiveWidget() {
-  const [phase,        setPhase]        = useState<Phase>("uploading");
-  const [progress,     setProgress]     = useState(0);
-  const [hashCharCount, setHashCharCount] = useState(0);
+const FULL_HASH = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
-  const fullHash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+const HashTypewriter = memo(function HashTypewriter({
+  onComplete,
+}: {
+  onComplete: () => void;
+}) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const iv = setInterval(() => {
+      setCount((prev) => {
+        if (prev >= FULL_HASH.length) {
+          clearInterval(iv);
+          timer = setTimeout(onComplete, 450);
+          return FULL_HASH.length;
+        }
+        return prev + 1;
+      });
+    }, 38);
+    return () => {
+      clearInterval(iv);
+      clearTimeout(timer);
+    };
+  }, [onComplete]);
+
+  return (
+    <div style={{
+      background: "rgba(15,23,42,0.03)",
+      border: "1px solid rgba(217,119,6,0.14)",
+      borderRadius: 12, padding: "12px 14px",
+      fontFamily: "var(--font-geist-mono, monospace)", fontSize: 10,
+      textAlign: "left", wordBreak: "break-all",
+      color: "var(--lp-gray-2)",
+      minHeight: 76, lineHeight: 1.7,
+    }}>
+      <span style={{ color: "#d97706", fontWeight: 700 }}>sha256:</span>{" "}
+      {FULL_HASH.substring(0, count)}
+      {count < FULL_HASH.length && (
+        <motion.span
+          animate={{ opacity: [1, 0] }}
+          transition={{ duration: 0.5, repeat: Infinity }}
+          style={{ color: "#d97706", fontWeight: 900 }}
+        >
+          |
+        </motion.span>
+      )}
+    </div>
+  );
+});
+
+export default function HeroInteractiveWidget() {
+  const [phase, setPhase] = useState<Phase>("uploading");
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
 
     if (phase === "uploading") {
-      setProgress(0);
-      setHashCharCount(0);
       const iv = setInterval(() => {
         setProgress((prev) => {
           if (prev >= 100) { clearInterval(iv); timer = setTimeout(() => setPhase("metadata"), 400); return 100; }
           return prev + 4;
         });
       }, 65);
-      return () => clearInterval(iv);
+      return () => { clearInterval(iv); clearTimeout(timer); };
 
     } else if (phase === "metadata") {
       timer = setTimeout(() => setPhase("hashing"), 2600);
 
-    } else if (phase === "hashing") {
-      const iv = setInterval(() => {
-        setHashCharCount((prev) => {
-          if (prev >= fullHash.length) {
-            clearInterval(iv);
-            timer = setTimeout(() => setPhase("ai_analysis"), 500);
-            return fullHash.length;
-          }
-          return prev + 1;
-        });
-      }, 40);
-      return () => clearInterval(iv);
-
     } else if (phase === "ai_analysis") {
-      setProgress(0);
       const iv = setInterval(() => {
         setProgress((prev) => {
           if (prev >= 100) { clearInterval(iv); timer = setTimeout(() => setPhase("anchoring"), 400); return 100; }
           return prev + 2.5;
         });
       }, 80);
-      return () => clearInterval(iv);
+      return () => { clearInterval(iv); clearTimeout(timer); };
 
     } else if (phase === "anchoring") {
       timer = setTimeout(() => setPhase("verified"), 2200);
 
     } else if (phase === "verified") {
       timer = setTimeout(() => {
-        setPhase("uploading");
         setProgress(0);
-        setHashCharCount(0);
+        setPhase("uploading");
       }, 5000);
     }
 
     return () => clearTimeout(timer);
   }, [phase]);
 
-  const handleReset = () => { setPhase("uploading"); setProgress(0); setHashCharCount(0); };
+  const handleHashComplete = React.useCallback(() => {
+    setProgress(0);
+    setPhase("ai_analysis");
+  }, []);
+
+  const handleReset = () => { setPhase("uploading"); setProgress(0); };
 
   const cfg = phaseConfig[phase];
   const currentIdx = PHASE_SEQUENCE.indexOf(phase);
@@ -326,12 +363,16 @@ export default function HeroInteractiveWidget() {
                 <div style={{ width: "100%", height: 5, background: "rgba(15,23,42,0.05)", borderRadius: 99, overflow: "hidden" }}>
                   <motion.div
                     style={{
-                      height: "100%", borderRadius: 99,
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: 99,
                       background: "linear-gradient(90deg, #1d4ed8, #3b82f6, #60a5fa)",
+                      transformOrigin: "left",
+                      willChange: "transform",
                     }}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${progress}%` }}
-                    transition={{ ease: "linear" }}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: progress / 100 }}
+                    transition={{ duration: 0.08, ease: "linear" }}
                   />
                 </div>
               </div>
@@ -431,27 +472,7 @@ export default function HeroInteractiveWidget() {
                 }}>
                   Computing SHA-256 Fingerprint...
                 </div>
-                <div style={{
-                  background: "rgba(15,23,42,0.03)",
-                  border: "1px solid rgba(217,119,6,0.14)",
-                  borderRadius: 12, padding: "12px 14px",
-                  fontFamily: "var(--font-geist-mono, monospace)", fontSize: 10,
-                  textAlign: "left", wordBreak: "break-all",
-                  color: "var(--lp-gray-2)",
-                  minHeight: 76, lineHeight: 1.7,
-                }}>
-                  <span style={{ color: "#d97706", fontWeight: 700 }}>sha256:</span>{" "}
-                  {fullHash.substring(0, hashCharCount)}
-                  {hashCharCount < fullHash.length && (
-                    <motion.span
-                      animate={{ opacity: [1, 0] }}
-                      transition={{ duration: 0.5, repeat: Infinity }}
-                      style={{ color: "#d97706", fontWeight: 900 }}
-                    >
-                      |
-                    </motion.span>
-                  )}
-                </div>
+                <HashTypewriter onComplete={handleHashComplete} />
               </div>
             </motion.div>
           )}
@@ -533,10 +554,17 @@ export default function HeroInteractiveWidget() {
                 </div>
                 <div style={{ width: "100%", height: 4, background: "rgba(15,23,42,0.05)", borderRadius: 99, overflow: "hidden" }}>
                   <motion.div
-                    style={{ height: "100%", borderRadius: 99, background: "linear-gradient(90deg, #6d28d9, #8b5cf6, #a78bfa)" }}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${progress}%` }}
-                    transition={{ ease: "linear" }}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: 99,
+                      background: "linear-gradient(90deg, #6d28d9, #8b5cf6, #a78bfa)",
+                      transformOrigin: "left",
+                      willChange: "transform",
+                    }}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: progress / 100 }}
+                    transition={{ duration: 0.09, ease: "linear" }}
                   />
                 </div>
               </div>
@@ -723,15 +751,18 @@ export default function HeroInteractiveWidget() {
           <motion.div
             style={{
               position: "absolute",
-              left: 10, top: "50%",
+              left: 10,
+              right: 10,
+              top: "50%",
               height: 1.5,
               background: "linear-gradient(90deg, #059669, #10b981)",
               transform: "translateY(-50%)",
               transformOrigin: "left",
+              willChange: "transform",
               zIndex: 1,
             }}
-            animate={{ width: currentIdx === 0 ? "0%" : `${Math.min(((currentIdx) / (PHASE_SEQUENCE.length - 1)) * 100, 100)}%` }}
-            transition={{ duration: 0.5, ease: "easeInOut" }}
+            animate={{ scaleX: currentIdx / (PHASE_SEQUENCE.length - 1) }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           />
 
           {PHASE_SEQUENCE.map((key, idx) => {

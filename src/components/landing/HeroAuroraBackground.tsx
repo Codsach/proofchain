@@ -64,8 +64,8 @@ const BLOBS = [
   },
 ] as const;
 
-// Full resolution — gradient edges are smooth at these opacity levels.
-const RENDER_SCALE = 1.0;
+// Half resolution — imperceptible for soft aurora gradients and 4x fewer pixels to fill.
+const RENDER_SCALE = 0.5;
 
 
 
@@ -103,17 +103,27 @@ export default function HeroAuroraBackground() {
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
 
+    // --- Visibility / off-screen pause ---------------------------------------
+    let isVisible = true;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(canvas);
+
     // --- Draw loop ------------------------------------------------------------
     const draw = (timestamp: number) => {
       if (startRef.current === null) startRef.current = timestamp;
       const t = (timestamp - startRef.current) / 1000; // elapsed seconds
 
-      const W = canvas.width;
-      const H = canvas.height;
+      if (!reducedMotion && isVisible && !document.hidden) {
+        const W = canvas.width;
+        const H = canvas.height;
 
-      ctx.clearRect(0, 0, W, H);
+        ctx.clearRect(0, 0, W, H);
 
-      if (!reducedMotion) {
         for (const blob of BLOBS) {
           // Sinusoidal position in canvas pixel space
           const bx =
@@ -157,6 +167,7 @@ export default function HeroAuroraBackground() {
 
     return () => {
       cancelAnimationFrame(rafRef.current);
+      io.disconnect();
       ro.disconnect();
       mq.removeEventListener("change", onMqChange);
     };
