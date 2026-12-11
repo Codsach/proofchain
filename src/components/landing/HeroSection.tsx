@@ -1,19 +1,18 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect } from "react";
 import Link from "next/link";
-import { motion, useScroll, useTransform, type Variants } from "framer-motion";
+import { motion, useMotionValue, useScroll, useSpring, useTransform, type Variants } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import HeroInteractiveWidget from "./HeroInteractiveWidget";
 import HeroAuroraBackground from "./HeroAuroraBackground";
 
 const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 32, filter: "blur(8px)" },
+  hidden: { opacity: 0, y: 16 },
   visible: (i: number = 0) => ({
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { duration: 1.2, delay: i * 0.12, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: 0.45, delay: i * 0.08, ease: [0.16, 1, 0.3, 1] },
   }),
 };
 
@@ -21,44 +20,50 @@ const headlineContainerVariants: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.16,
+      staggerChildren: 0.08,
     },
   },
 };
 
 const headlineLineVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 0, y: 12 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 1.1, // Slow paced (1100ms)
-      ease: [0.22, 1, 0.36, 1], // Premium ease
+      duration: 0.45,
+      ease: [0.22, 1, 0.36, 1],
     },
   },
 };
 
-// Very subtle mouse parallax
-function useMouseParallax(strength = 0.012) {
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
+// GPU-composited mouse parallax with zero React re-renders
+function useMouseParallax(strength = 0.08) {
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const x = useSpring(rawX, { stiffness: 120, damping: 24, mass: 0.5 });
+  const y = useSpring(rawY, { stiffness: 120, damping: 24, mass: 0.5 });
+
   useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (mq.matches) return;
+
     const fn = (e: MouseEvent) => {
       const cx = window.innerWidth / 2;
       const cy = window.innerHeight / 2;
-      setOffset({
-        x: (e.clientX - cx) * strength,
-        y: (e.clientY - cy) * strength,
-      });
+      rawX.set((e.clientX - cx) * strength);
+      rawY.set((e.clientY - cy) * strength);
     };
     window.addEventListener("mousemove", fn, { passive: true });
     return () => window.removeEventListener("mousemove", fn);
-  }, [strength]);
-  return offset;
+  }, [strength, rawX, rawY]);
+
+  return { x, y };
 }
 
 export default function HeroSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const parallax = useMouseParallax(0.010);
+  const parallax = useMouseParallax(0.035);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -74,7 +79,7 @@ export default function HeroSection() {
   return (
     <div
       ref={sectionRef}
-      className="noise-overlay relative min-h-screen flex items-center justify-center overflow-hidden w-full"
+      className="relative min-h-screen flex items-center justify-center overflow-hidden w-full"
       style={{ backgroundColor: "var(--hero-dark-bg)" }}
     >
       {/* ─── Keyframes ─── */}
@@ -93,12 +98,10 @@ export default function HeroSection() {
         }
         @keyframes livingMotion {
           0%, 100% {
-            transform: translateY(0) translateZ(0);
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)) drop-shadow(0 1px 1px rgba(255, 255, 255, 0.05)) brightness(1);
+            transform: translate3d(0, 0, 0);
           }
           50% {
-            transform: translateY(-0.8px) translateZ(0);
-            filter: drop-shadow(0 3.5px 7px rgba(0, 0, 0, 0.42)) drop-shadow(0 1.5px 1.5px rgba(255, 255, 255, 0.06)) brightness(1.03);
+            transform: translate3d(0, -1px, 0);
           }
         }
         .line-base {
@@ -110,7 +113,8 @@ export default function HeroSection() {
           -webkit-font-smoothing: antialiased;
           -moz-osx-font-smoothing: grayscale;
           text-rendering: optimizeLegibility;
-          will-change: transform, filter, background-position;
+          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+          will-change: transform, background-position;
           background-repeat: no-repeat;
         }
         .line-immutable {
@@ -225,29 +229,28 @@ export default function HeroSection() {
             <motion.div
               initial={{ scaleX: 0, opacity: 0 }}
               animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ duration: 1.1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.4, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
               style={{
-                width: 56, height: 2.5, borderRadius: 99, marginBottom: 16,
+                width: 48, height: 2, borderRadius: 99, marginBottom: 16,
                 background: "linear-gradient(90deg, #059669, #047857)",
                 transformOrigin: "left",
-                boxShadow: "0 0 8px rgba(5,150,105,0.20)",
               }}
             />
 
             <motion.p
               variants={fadeUp} initial="hidden" animate="visible" custom={1}
               style={{
-                fontSize: "clamp(0.92rem, 1.35vw, 1.03rem)",
-                color: "rgba(255, 255, 255, 0.70)",
-                lineHeight: 1.75,
-                maxWidth: 500,
+                fontSize: "clamp(0.95rem, 1.35vw, 1.05rem)",
+                color: "rgba(255, 255, 255, 0.72)",
+                lineHeight: 1.7,
+                maxWidth: 480,
                 marginBottom: 24,
                 fontFamily: "var(--font-geist), sans-serif",
               }}
             >
-              Every file cryptographically sealed, AI‑analysed for alterations,
-              transferred with a signed chain of custody, and permanently anchored
-              on a public ledger — so no party can modify forensic evidence without detection.
+              Cryptographically seal digital evidence, run automated AI tamper
+              analysis, and anchor every custody handoff to Polygon — so any
+              alteration is immediately detectable.
             </motion.p>
 
             <motion.div
@@ -279,10 +282,9 @@ export default function HeroSection() {
             className="lg:col-span-6 w-full flex justify-center lg:justify-end items-center relative"
             variants={fadeUp} initial="hidden" animate="visible" custom={1.5}
             style={{
-              x: parallax.x * 8,
-              y: parallax.y * 8,
-              transition: "x 0.6s ease-out, y 0.6s ease-out",
-            } as React.CSSProperties}
+              x: parallax.x,
+              y: parallax.y,
+            }}
           >
             {/* Soft ambient glow behind widget */}
             <div
@@ -307,7 +309,7 @@ export default function HeroSection() {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2.0, duration: 1 }}
+        transition={{ delay: 0.8, duration: 0.4 }}
         className="hidden lg:flex"
         style={{
           position: "absolute", bottom: 28, left: "50%",

@@ -25,21 +25,29 @@ const links = [
     ],
   },
   {
-    heading: "Project",
+    heading: "Access",
     items: [
-      { label: "PRD v2.0", href: "#" },
-      { label: "Audit Log", href: "#" },
-      { label: "Smart Contract", href: "#" },
+      { label: "Sign In", href: "/login" },
+      { label: "Register", href: "/register" },
+      { label: "Verify Case", href: "/verify" },
     ],
   },
 ];
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
 export default function LandingFooter() {
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    const handler = (e: Event) => { e.preventDefault(); setDeferredPrompt(e); };
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
@@ -68,37 +76,14 @@ export default function LandingFooter() {
         overflow: "hidden",
       }}
     >
-      {/* Very soft top ambient */}
-      <motion.div
-        aria-hidden
-        animate={{
-          opacity: [0.6, 0.9, 0.6],
-          scale: [1, 1.05, 1],
-        }}
-        transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        style={{
-          position: "absolute",
-          top: 0, left: "25%", right: "25%", height: 160,
-          background: "radial-gradient(ellipse at 50% 0%, rgba(5,150,105,0.08) 0%, transparent 70%)",
-          filter: "blur(40px)",
-          pointerEvents: "none",
-        }}
-      />
-
       {/* Giant faded background text */}
-      <motion.div
-        initial={{ opacity: 0, y: 35, x: "-50%" }}
-        whileInView={{ opacity: 1, y: 0, x: "-50%" }}
-        viewport={{ once: true, margin: "-20px" }}
-        transition={{ duration: 1.4, ease: "easeOut" }}
+      <div
+        aria-hidden
         style={{
           position: "absolute",
           bottom: "38px",
           left: "50%",
+          transform: "translateX(-50%)",
           fontSize: "clamp(3rem, 14vw, 9.5rem)",
           fontWeight: 900,
           letterSpacing: "0.22em",
@@ -109,20 +94,19 @@ export default function LandingFooter() {
           zIndex: 0,
           textAlign: "center",
           whiteSpace: "nowrap",
-          background: "linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 65%, transparent 100%)",
+          background: "linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.01) 65%, transparent 100%)",
           WebkitBackgroundClip: "text",
           WebkitTextFillColor: "transparent",
-          filter: "blur(0.8px)",
         }}
       >
         PROOFCHAIN
-      </motion.div>
+      </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 12 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
+        viewport={{ once: true, margin: "-40px" }}
+        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         style={{ maxWidth: 1200, margin: "0 auto", position: "relative", zIndex: 1 }}
       >
         {/* Top row */}
